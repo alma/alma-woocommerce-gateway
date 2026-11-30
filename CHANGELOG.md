@@ -1,5 +1,11 @@
 # Changelog
 
+## v6.10.0 - 2026-11-30
+
+### 🚀 New Features
+
+- feat(checkout): apply the new Alma brand to the checkout logos (ECOM-4586) (#21)
+
 ## v6.9.0 - 2026-11-04
 
 ### Changes

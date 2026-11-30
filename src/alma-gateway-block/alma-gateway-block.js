@@ -218,6 +218,7 @@ if (window.AlmaInitSettings?.gateway_settings) {
             label: (
                 <Label
                     title={window.wp.htmlEntities.decodeEntities(gatewaySettings.title)}
+                    logoUrl={gatewaySettings.logo_url}
                 />
             ),
             content: blockContent,

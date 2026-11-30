@@ -9,7 +9,6 @@
 
 import "@alma/react-components/style.css";
 import "../alma-gateway-block.css";
-import {ToggleButtonsField} from "@alma/react-components";
 import * as React from "react";
 import {Installments} from "./Installments/Installments";
 import {IntlProvider} from "react-intl";
@@ -48,6 +47,7 @@ type GatewaySettings = {
     nonce_value: string;
     title: string;
     amount_in_cents: number;
+    card_logo_url: string;
 };
 
 type AlmaBlockProps = {
@@ -91,24 +91,23 @@ export const AlmaBlock: React.FC<AlmaBlockProps> = (
         setSelectedFeePlan(optionKey);
     };
 
-    const label = (
-            <div className="alma-toggleButtonFieldLabel">{gatewaySettings.description}</div>
-    );
     return (
             <IntlProvider locale={locale}>
-                <div className={"alma-buttonsContainer"}>
-                    <ToggleButtonsField
-                            className={"alma-toggleButtonField"}
-                            options={values}
-                            optionLabel={(key) => labels[key]}
-                            optionKey={(key) => key}
-                            onChange={(key) => handleClick(key)}
-                            value={selectedFeePlan}
-                            label={label}
-                            wide={false}
-                            size={"sm"}
-                            error=""
-                        />
+                <div className="alma-toggleButtonFieldLabel">{gatewaySettings.description}</div>
+                <div className="alma-buttonsContainer">
+                    {values.map((key) => (
+                            <button
+                                    key={key}
+                                    type="button"
+                                    id={`toggle-button-option-${key}`}
+                                    className="alma-feePlanBadge"
+                                    aria-pressed={selectedFeePlan === key}
+                                    onClick={() => handleClick(key)}
+                                    style={{backgroundImage: `url(${gatewaySettings.card_logo_url})`}}
+                            >
+                                {labels[key]}
+                            </button>
+                    ))}
                 </div>
                 {!hasInPage && (
                         <div className="alma-card-installments">
