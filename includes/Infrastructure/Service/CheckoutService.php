@@ -14,6 +14,7 @@ use Alma\Gateway\Infrastructure\Block\Gateway\AbstractGatewayBlock;
 use Alma\Gateway\Infrastructure\Exception\Repository\FeePlanRepositoryException;
 use Alma\Gateway\Infrastructure\Exception\Service\CheckoutServiceException;
 use Alma\Gateway\Infrastructure\Gateway\Frontend\AbstractFrontendGateway;
+use Alma\Gateway\Infrastructure\Helper\AssetsHelper;
 use Alma\Gateway\Infrastructure\Helper\ContextHelper;
 use Alma\Gateway\Infrastructure\Helper\SecurityHelper;
 use Alma\Gateway\Infrastructure\Repository\FeePlanRepository;
@@ -168,13 +169,15 @@ class CheckoutService {
 
 	private function formatBlocksContentForCheckout( AbstractGatewayBlock $almaGatewayBlock ): array {
 		return array(
-			'name'         => $almaGatewayBlock->get_name(),
-			'gateway_name' => $almaGatewayBlock->get_gateway()->get_name(),
-			'title'        => $almaGatewayBlock->get_gateway()->get_title(),
-			'description'  => $almaGatewayBlock->get_gateway()->get_description(),
-			'is_pay_now'   => $almaGatewayBlock->get_gateway()->is_pay_now(),
-			'is_pay_later' => $almaGatewayBlock->get_gateway()->is_pay_later(),
-			'label_button' => __( 'Pay With Alma', 'alma-gateway-for-woocommerce' ),
+			'name'          => $almaGatewayBlock->get_name(),
+			'gateway_name'  => $almaGatewayBlock->get_gateway()->get_name(),
+			'title'         => $almaGatewayBlock->get_gateway()->get_title(),
+			'description'   => $almaGatewayBlock->get_gateway()->get_description(),
+			'is_pay_now'    => $almaGatewayBlock->get_gateway()->is_pay_now(),
+			'is_pay_later'  => $almaGatewayBlock->get_gateway()->is_pay_later(),
+			'label_button'  => __( 'Pay With Alma', 'alma-gateway-for-woocommerce' ),
+			'logo_url'      => $almaGatewayBlock->get_gateway()->get_icon_url(),
+			'card_logo_url' => AssetsHelper::getImage( 'images/alma_card_logo.svg' ),
 		);
 	}
 

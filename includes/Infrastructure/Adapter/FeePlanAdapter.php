@@ -147,4 +147,13 @@ class FeePlanAdapter implements FeePlanInterface, FeePlanAdapterInterface, FeePl
 	public function getLabel(): string {
 		return $this->almaFeePlan->getLabel();
 	}
+
+	public function getBadgeLabel(): string {
+		// The checkout plan badge only fits a few characters: "Pay now" would wrap.
+		if ( $this->isPayNow() ) {
+			return sprintf( '%dx', $this->getInstallmentsCount() );
+		}
+
+		return $this->getLabel();
+	}
 }

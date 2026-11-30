@@ -12,6 +12,10 @@
 	box-sizing: border-box;
 }
 
+.alma_woocommerce_gateway_fieldset input[type="radio"] {
+	vertical-align: middle;
+}
+
 .alma_woocommerce_gateway_checkout_plan {
 	flex: 0 0 100%;
 	box-sizing: border-box;
@@ -19,31 +23,37 @@
 }
 
 .alma_woocommerce_gateway_logo {
-	background-color: #FFFFFF;
-	padding: 0 2px 4px 2px;
-	width: fit-content;
-	border: 1px solid #E1E4E6;
-	border-radius: 7px;
+	position: relative;
+	display: inline-block;
+	vertical-align: middle;
+	width: 75px;
+	height: 26px;
 }
 
 #payment .payment_methods li .alma_woocommerce_gateway_logo img {
+	position: absolute;
+	top: 0;
+	left: 0;
 	float: unset;
-	width: auto;
-	height: 15px;
+	width: 75px;
+	height: 26px;
+	max-height: none;
+	margin: 0;
 	border: none;
-	vertical-align: middle;
-	display: inline-block;
-	margin-left: 2px;
 }
 
+/* Centered in the white area of alma_card_logo.svg (x: 3, y: 3, 30x20). */
 .alma_woocommerce_gateway_label {
-	background-color: #1A1A1A;
-	color: #FFFFFF;
-	margin: 2px 2px;
-	border: 1px solid #1A1A1A;
-	border-radius: 4px;
-	padding: 2px 7px;
-	font-size: 10px;
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 30px;
+	height: 20px;
+	line-height: 20px;
+	text-align: center;
+	color: #FA5022;
+	font-size: 11px;
+	font-weight: 700;
 }
 
 .alma_woocommerce_gateway_checkout_plan .alma_woocommerce_gateway_installments tr.alma_woocommerce_gateway_installment td {

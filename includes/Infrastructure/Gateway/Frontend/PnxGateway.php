@@ -110,7 +110,7 @@ class PnxGateway extends AbstractFrontendGateway implements FrontendGatewayInter
 						'alma_woocommerce_gateway_payment_method' => $this->get_payment_method(),
 						'alma_woocommerce_gateway_plan_key'       => $fee_plan_adapter->getPlanKey(),
 						'alma_woocommerce_gateway_logo_url'       => AssetsHelper::getImage( 'images/alma_card_logo.svg' ),
-						'alma_woocommerce_gateway_fee_plan_label' => $fee_plan_adapter->getLabel(),
+						'alma_woocommerce_gateway_fee_plan_label' => $fee_plan_adapter->getBadgeLabel(),
 					),
 					'partials'
 				);
