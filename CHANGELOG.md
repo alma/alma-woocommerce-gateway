@@ -1,5 +1,15 @@
 # Changelog
 
+## v6.10.1 - 2026-12-10
+
+### Changes
+
+### 🐛 Bug Fixes
+
+- fix(admin): remove the dead Select2 call that throws in the console (#56)
+- fix(checkout): outline the selected plan badge instead of fading the others (#57)
+- fix(checkout): show the plan pill text in black (#54)
+
 ## v6.10.0 - 2026-11-30
 
 ### 🚀 New Features

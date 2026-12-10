@@ -98,7 +98,3 @@ function toggle_pwd_field(field) {
         x.type = "password";
     }
 }
-
-if ($(".excluded_products_list").length) {
-    $(".excluded_products_list").select2();
-}
