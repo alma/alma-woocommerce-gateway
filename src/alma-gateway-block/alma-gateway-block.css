@@ -24,7 +24,7 @@
 .alma-buttonsContainer {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--spacing-2);
+	gap: var(--spacing-2, 8px);
 	margin-bottom: 10px;
 }
 
@@ -40,14 +40,14 @@
 	border-radius: 13px;
 	background: no-repeat 0 0 / 75px 26px;
 	cursor: pointer;
-	opacity: 0.5;
-	color: #FA5022;
+	color: #1E1E1E;
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 20px;
 	text-align: center;
 }
 
+/* A box-shadow rather than an outline, which would hide the keyboard focus ring. */
 .alma-feePlanBadge[aria-pressed="true"] {
-	opacity: 1;
+	box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #1E1E1E;
 }
