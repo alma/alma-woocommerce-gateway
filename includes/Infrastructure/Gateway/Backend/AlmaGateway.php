@@ -11,8 +11,11 @@ use Alma\Gateway\Application\Exception\Service\GatewayConfigurationFormValidator
 use Alma\Gateway\Application\Helper\EncryptorHelper;
 use Alma\Gateway\Application\Service\ConfigService;
 use Alma\Gateway\Application\Service\GatewayConfigurationFormValidatorService;
+use Alma\Gateway\Domain\Exception\WidgetDisplaySettingsException;
+use Alma\Gateway\Domain\Widget\WidgetDisplaySettings;
 use Alma\Gateway\Infrastructure\Mapper\ConfigFormMapper;
 use Alma\Gateway\Infrastructure\Repository\FeePlanRepository;
+use Alma\Gateway\Infrastructure\Repository\WidgetDisplaySettingsRepository;
 use Alma\Gateway\Plugin;
 use WC_Admin_Settings;
 
@@ -142,6 +145,32 @@ class AlmaGateway extends AbstractBackendGateway {
 			return $settings;
 		}
 
+		/** @var WidgetDisplaySettingsRepository $widget_display_settings_repository */
+		$widget_display_settings_repository = Plugin::get_container()->get( WidgetDisplaySettingsRepository::class );
+		try {
+			$settings = array_merge(
+				$settings,
+				$widget_display_settings_repository->toSettings(
+					$widget_display_settings_repository->fromSettings( $settings )
+				)
+			);
+		} catch ( WidgetDisplaySettingsException $e ) {
+			WC_Admin_Settings::add_error(
+				sprintf(
+					/* translators: 1: minimum delay, 2: maximum delay, 3: step, all in seconds. */
+					__( 'The widget animation delay must be between %1$s and %2$s seconds, in steps of %3$s seconds. The settings have not been saved.', 'alma-gateway-for-woocommerce' ),
+					WidgetDisplaySettings::MIN_DELAY,
+					WidgetDisplaySettings::MAX_DELAY,
+					WidgetDisplaySettings::DELAY_STEP
+				)
+			);
+
+			/** @var ConfigService $config_service */
+			$config_service = Plugin::get_container()->get( ConfigService::class );
+
+			return $config_service->getSettings();
+		}
+
 		// Transform settings to GatewayConfiguration
 		/** @var ConfigFormMapper $config_form_mapper */
 		$config_form_mapper    = Plugin::get_container()->get( ConfigFormMapper::class );
@@ -235,6 +264,10 @@ class AlmaGateway extends AbstractBackendGateway {
 			$settings['debug_section'],
 			$settings['keys_section'],
 			$settings['l10n_section'],
+			$settings['widget_product_preview'],
+			$settings['widget_product_preview_end'],
+			$settings['widget_cart_preview'],
+			$settings['widget_cart_preview_end'],
 		);
 
 		return $settings;

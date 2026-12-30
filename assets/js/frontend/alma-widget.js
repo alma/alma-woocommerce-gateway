@@ -66,11 +66,8 @@
                 container: containerSelector,
                 purchaseAmount: price || alma_widget_settings.price,
                 locale: alma_widget_settings.language,
-                hideIfNotEligible: alma_widget_settings.hide_if_not_eligible,
-                transitionDelay: alma_widget_settings.transition_delay,
-                monochrome: alma_widget_settings.monochrome,
-                hideBorder: alma_widget_settings.hide_border,
-                plans: alma_widget_settings.fee_plan_list
+                plans: alma_widget_settings.fee_plan_list,
+                ...alma_widget_settings.display_settings
             });
         }
 

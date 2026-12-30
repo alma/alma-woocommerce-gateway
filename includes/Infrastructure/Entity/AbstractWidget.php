@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Alma\Client\Domain\Entity\WidgetInterface;
 use Alma\Client\Domain\ValueObject\Environment;
+use Alma\Gateway\Domain\Widget\WidgetDisplaySettings;
 use Alma\Gateway\Infrastructure\Adapter\FeePlanAdapter;
 use Alma\Gateway\Infrastructure\Adapter\FeePlanListAdapter;
 use Alma\Plugin\Infrastructure\Adapter\FeePlanListAdapterInterface;
@@ -27,6 +28,13 @@ abstract class AbstractWidget implements WidgetInterface {
 	protected string $language;
 	protected FeePlanListAdapter $feePlanListAdapter;
 	protected bool $hasExcludedCategories;
+	protected WidgetDisplaySettings $displaySettings;
+
+	public function withDisplaySettings( WidgetDisplaySettings $displaySettings ): self {
+		$this->displaySettings = $displaySettings;
+
+		return $this;
+	}
 
 	public function configure(
 		FeePlanListAdapterInterface $feePlanListAdapter,
@@ -64,20 +72,11 @@ abstract class AbstractWidget implements WidgetInterface {
 			'language'                => $this->language,
 			'fee_plan_list'           => array_map(
 				function ( FeePlanAdapter $plan ) {
-					return array(
-						'installmentsCount' => $plan->getInstallmentsCount(),
-						'deferredDays'      => $plan->getDeferredDays(),
-						'deferredMonths'    => $plan->getDeferredMonths(),
-						'minAmount'         => $plan->getOverrideMinPurchaseAmount(),
-						'maxAmount'         => $plan->getOverrideMaxPurchaseAmount(),
-					);
+					return $plan->toWidgetPlan();
 				},
 				$this->feePlanListAdapter->getArrayCopy()
 			),
-			'hide_if_not_eligible'    => false,
-			'transition_delay'        => 5500,
-			'monochrome'              => true,
-			'hide_border'             => false,
+			'display_settings'        => ( $this->displaySettings ?? WidgetDisplaySettings::defaults() )->toWidgetOptions(),
 		);
 	}
 }

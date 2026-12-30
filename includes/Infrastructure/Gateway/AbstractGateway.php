@@ -27,6 +27,7 @@ use Alma\Gateway\Infrastructure\Service\LoggerService;
 use Alma\Gateway\Plugin;
 use Psr\Log\LoggerInterface;
 use WC_Payment_Gateway;
+use WP_Error;
 
 /**
  * Class Gateway
@@ -187,6 +188,8 @@ abstract class AbstractGateway extends WC_Payment_Gateway {
 		$order->updateStatus( 'pending', __( 'Awaiting payment via Alma', 'alma-gateway-for-woocommerce' ) );
 		$order->update_meta_data( '_alma_payment_id', $payment->getId() );
 		$order->update_meta_data( '_alma_payment_url', $payment->getUrl() );
+		// Persist the payment id now: the classic checkout has no later save, unlike Blocks.
+		$order->save();
 
 		/** @var BusinessEventsService $business_event_service */
 		$business_event_service = Plugin::get_container()->get( BusinessEventsService::class );
@@ -227,6 +230,7 @@ abstract class AbstractGateway extends WC_Payment_Gateway {
 	 * @param float|null $amount The amount to refund. If null, the full order amount will be refunded.
 	 * @param string     $reason The reason for the refund.
 	 *
+	 * @return bool|WP_Error
 	 * @throws GatewayException
 	 */
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
@@ -251,7 +255,8 @@ abstract class AbstractGateway extends WC_Payment_Gateway {
 		);
 
 		if ( ! $response ) {
-			return __( 'Refund failed.', 'alma-gateway-for-woocommerce' );
+			// WooCommerce records the refund for any other truthy value, a string included.
+			return new WP_Error( 'alma_refund_failed', __( 'Refund failed.', 'alma-gateway-for-woocommerce' ) );
 		}
 
 		// Add a note to the order

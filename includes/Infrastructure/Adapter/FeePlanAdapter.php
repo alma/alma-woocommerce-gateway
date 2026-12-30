@@ -101,6 +101,19 @@ class FeePlanAdapter implements FeePlanInterface, FeePlanAdapterInterface, FeePl
 	}
 
 	/**
+	 * @return array{installmentsCount: int, deferredDays: int, deferredMonths: int, minAmount: int, maxAmount: int}
+	 */
+	public function toWidgetPlan(): array {
+		return array(
+			'installmentsCount' => $this->getInstallmentsCount(),
+			'deferredDays'      => $this->getDeferredDays(),
+			'deferredMonths'    => $this->getDeferredMonths(),
+			'minAmount'         => $this->getOverrideMinPurchaseAmount(),
+			'maxAmount'         => $this->getOverrideMaxPurchaseAmount(),
+		);
+	}
+
+	/**
 	 * Get the installments count this fee plan applies to.
 	 * @return int
 	 */

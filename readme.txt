@@ -5,7 +5,7 @@ Tags: payments, BNPL, woocommerce, ecommerce, e-commerce, payment gateway, sell,
 Requires at least: 6.6
 Tested up to: 7.1.3
 Requires PHP: 7.4
-Stable tag: 6.10.1
+Stable tag: 6.11.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -52,6 +52,20 @@ Once everything is properly set up, go ahead and switch to "Live" mode!
 You can find more documentation on our [website](https://docs.almapay.com/docs/woocommerce)
 
 == Changelog ==
+
+## v6.11.0 - 2026-12-30
+
+### Changes
+
+### 🚀 New Features
+
+- feat(payment): improve payment validation (#80)
+- feat(in-page): send the billing country to In-Page (#75)
+- feat(widget): let the merchant set the widget display settings (#72)
+
+### 🐛 Bug Fixes
+
+- fix: report a refused refund as failed, and stop a fatal error on the customer's return (#58)
 
 ## v6.10.1 - 2026-12-10
 

@@ -12,8 +12,10 @@ use Alma\Gateway\Application\Helper\AlmaHelper;
 use Alma\Gateway\Application\Helper\DisplayHelper;
 use Alma\Gateway\Application\Helper\L10nHelper;
 use Alma\Gateway\Application\Service\ConfigService;
+use Alma\Gateway\Domain\Widget\WidgetDisplaySettings;
 use Alma\Gateway\Infrastructure\Adapter\FeePlanAdapter;
 use Alma\Gateway\Infrastructure\Adapter\FeePlanListAdapter;
+use Alma\Gateway\Infrastructure\Config\WidgetDisplaySettingsConfig;
 use Alma\Gateway\Infrastructure\Exception\Gateway\GatewayException;
 use Alma\Gateway\Infrastructure\Exception\Repository\FeePlanRepositoryException;
 use Alma\Gateway\Infrastructure\Gateway\AbstractGateway;
@@ -21,14 +23,20 @@ use Alma\Gateway\Infrastructure\Gateway\Frontend\CreditGateway;
 use Alma\Gateway\Infrastructure\Gateway\Frontend\PayLaterGateway;
 use Alma\Gateway\Infrastructure\Gateway\Frontend\PayNowGateway;
 use Alma\Gateway\Infrastructure\Gateway\Frontend\PnxGateway;
+use Alma\Gateway\Infrastructure\Helper\AssetsHelper;
 use Alma\Gateway\Infrastructure\Helper\UrlHelper;
 use Alma\Gateway\Infrastructure\Repository\FeePlanRepository;
 use Alma\Gateway\Infrastructure\Repository\GatewayRepository;
 use Alma\Gateway\Infrastructure\Repository\ProductCategoryRepository;
+use Alma\Gateway\Infrastructure\Service\WidgetPreviewService;
 use Alma\Gateway\Plugin;
 
 class AbstractBackendGateway extends AbstractGateway {
 
+	private bool $widget_preview_built = false;
+
+	/** @var array<string, mixed>|null */
+	private ?array $widget_preview = null;
 
 	/**
 	 * This gateway is not meant to process payments and throws an exception if called.
@@ -217,6 +225,10 @@ class AbstractBackendGateway extends AbstractGateway {
 				),
 				'desc_tip'    => false,
 			),
+			'widget_product_preview' => array(
+				'type'   => 'widget_preview',
+				'target' => 'product',
+			),
 			'widget_product_enabled' => array(
 				'title'    => __( 'Product eligibility', 'alma-gateway-for-woocommerce' ),
 				'type'     => 'checkbox',
@@ -225,13 +237,31 @@ class AbstractBackendGateway extends AbstractGateway {
 				'desc_tip' => false,
 				'class'    => 'wc-alma-toggle-enabled',
 			),
-			'widget_cart_enabled'    => array(
+		)
+		+ WidgetDisplaySettingsConfig::product()
+		+ array(
+			'widget_product_preview_end' => array(
+				'type'   => 'widget_preview_end',
+				'target' => 'product',
+			),
+			'widget_cart_preview'        => array(
+				'type'   => 'widget_preview',
+				'target' => 'cart',
+			),
+			'widget_cart_enabled'        => array(
 				'title'    => __( 'Cart eligibility', 'alma-gateway-for-woocommerce' ),
 				'type'     => 'checkbox',
 				'label'    => __( 'Display widget on cart page', 'alma-gateway-for-woocommerce' ),
 				'default'  => 'yes',
 				'desc_tip' => false,
 				'class'    => 'wc-alma-toggle-enabled',
+			),
+		)
+		+ WidgetDisplaySettingsConfig::cart()
+		+ array(
+			'widget_cart_preview_end' => array(
+				'type'   => 'widget_preview_end',
+				'target' => 'cart',
 			),
 		);
 	}
@@ -377,6 +407,117 @@ class AbstractBackendGateway extends AbstractGateway {
 	public function generate_custom_html( string $key, array $data ): string {
 
 		return $data['html'] ?? '';
+	}
+
+	/**
+	 * WooCommerce renders the settings rows inside a table: a widget's block closes it,
+	 * holds its own table of settings next to the preview, then opens a new one.
+	 *
+	 * @param array{target: string} $data
+	 */
+	public function generate_widget_preview_html( string $key, array $data ): string {
+		return sprintf(
+			'</table><div class="alma-widget-settings-block" data-alma-widget-settings="%s" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px;"><table class="form-table" style="flex: 1 1 520px; width: auto; margin-top: 0;">',
+			esc_attr( $data['target'] )
+		);
+	}
+
+	/**
+	 * @param array{target: string} $data
+	 */
+	public function generate_widget_preview_end_html( string $key, array $data ): string {
+		return '</table>' . $this->widget_preview_html( $data['target'] ) . '</div><table class="form-table">';
+	}
+
+	private function widget_preview_html( string $target ): string {
+		$preview = $this->widget_preview();
+		if ( null === $preview ) {
+			return '';
+		}
+
+		$html = '';
+		if ( 'product' === $target ) {
+			wp_enqueue_script( 'alma-widget-preview' );
+			wp_enqueue_style( 'alma-widget-cdn' );
+			$html .= '<script type="application/json" id="alma-widget-preview-config">' . wp_json_encode( $preview, JSON_HEX_TAG ) . '</script>';
+		}
+
+		$hidden = 'cart' === $target && 'no' !== $this->get_option( WidgetDisplaySettingsConfig::CART_SAME_AS_PRODUCT, 'yes' );
+		$range  = $preview['range'];
+		$id     = 'alma-widget-preview-' . $target;
+
+		// @alma/widgets is 368 px wide: the box adds its padding and border so the range spans the widget.
+		// The minimum height keeps the range in place when the widget renders nothing; the box grows because v4 wraps the plans onto several lines.
+		// Once pinned, it slides down to the end of its block: its bottom margin keeps it away from the cart preview.
+		return $html . sprintf(
+			'<div class="alma-widget-preview" data-alma-preview="%1$s" style="position: sticky; top: 48px; flex: 0 0 auto; box-sizing: border-box; width: calc(368px + 2em + 2px); max-width: 100%%; margin-bottom: 3em; padding: 1em; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff;"%2$s>'
+			. '<strong>%3$s</strong><p class="description">%4$s</p>'
+			. '<div style="min-height: 6rem; margin-top: 1em;"><div id="%5$s" data-alma-preview-widget></div></div>'
+			. '<label for="%5$s-amount" style="display: block; margin-top: 1em;">%6$s</label>'
+			. '<div style="display: flex; align-items: center; gap: 1em;"><input type="range" id="%5$s-amount" data-alma-preview-amount min="%7$d" max="%8$d" step="%9$d" value="%10$d" style="flex: 1;"><output for="%5$s-amount" data-alma-preview-amount-output style="white-space: nowrap;"></output></div>'
+			. '</div>',
+			esc_attr( $target ),
+			$hidden ? ' hidden' : '',
+			esc_html( 'cart' === $target ? __( 'Cart widget preview', 'alma-gateway-for-woocommerce' ) : __( 'Product widget preview', 'alma-gateway-for-woocommerce' ) ),
+			esc_html__( 'Shows the widget with the settings of this form, before you save them.', 'alma-gateway-for-woocommerce' ),
+			esc_attr( $id ),
+			esc_html__( 'Previewed amount', 'alma-gateway-for-woocommerce' ),
+			$range['min'],
+			$range['max'],
+			$range['step'],
+			$range['start']
+		);
+	}
+
+	/**
+	 * @return array{merchantId: string, mode: string, locale: string, currency: string, plans: list<array<string, int>>, range: array{min: int, max: int, start: int, step: int}}|null
+	 */
+	private function widget_preview(): ?array {
+		if ( ! $this->widget_preview_built ) {
+			/** @var WidgetPreviewService $service */
+			$service                    = Plugin::get_container()->get( WidgetPreviewService::class );
+			$this->widget_preview       = $service->build();
+			$this->widget_preview_built = true;
+		}
+
+		return $this->widget_preview;
+	}
+
+	/**
+	 * @param array{title?: string, class?: string, options: array<string, string>} $data
+	 */
+	public function generate_card_logos_html( string $key, array $data ): string {
+		$field_key = $this->get_field_key( $key );
+		$checked   = (array) $this->get_option( $key, array() );
+
+		$checkboxes = '';
+		foreach ( $data['options'] as $card => $label ) {
+			$checkboxes .= sprintf(
+				'<label for="%1$s" class="alma-card-logo" style="padding-right: 1.5em; white-space: nowrap;"><input type="checkbox" name="%2$s[]" id="%1$s" class="%3$s" value="%4$s" %5$s> <img src="%6$s" alt="" width="24" height="16" style="vertical-align: text-bottom;"> %7$s</label>',
+				esc_attr( $field_key . '_' . $card ),
+				esc_attr( $field_key ),
+				esc_attr( $data['class'] ?? '' ),
+				esc_attr( $card ),
+				checked( in_array( $card, $checked, true ), true, false ),
+				esc_url( AssetsHelper::getImage( 'images/cards/' . $card . '.svg' ) ),
+				esc_html( $label )
+			);
+		}
+
+		return sprintf(
+			'<tr valign="top"><th scope="row" class="titledesc">%1$s</th><td class="forminp"><fieldset class="alma-card-logos"><legend class="screen-reader-text"><span>%1$s</span></legend>%2$s</fieldset></td></tr>',
+			esc_html( $data['title'] ?? '' ),
+			$checkboxes
+		);
+	}
+
+	/**
+	 * @param mixed $value
+	 *
+	 * @return list<string>
+	 */
+	public function validate_card_logos_field( string $key, $value ): array {
+		return array_values( array_intersect( WidgetDisplaySettings::CARDS, array_map( 'strval', (array) $value ) ) );
 	}
 
 	public function generate_table_order_html( string $key, array $data ): string {

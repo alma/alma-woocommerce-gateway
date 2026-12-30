@@ -10,3 +10,12 @@
 	height: 25px;
 	flex-shrink: 0;
 }
+
+/* v4 counts its padding and border on top of its width: without a theme that sets border-box, it overflows narrow columns. */
+#alma-widget-payment-plans-main-container {
+	box-sizing: border-box;
+}
+
+.alma-default-widget {
+	padding-bottom: 10px;
+}

@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Alma\Gateway\Application\Helper\ExcludedProductsHelper;
 use Alma\Gateway\Application\Service\ConfigService;
+use Alma\Gateway\Application\Service\WidgetDisplaySettingsService;
 use Alma\Gateway\Infrastructure\Exception\Block\WidgetBlockException;
 use Alma\Gateway\Infrastructure\Exception\Repository\FeePlanRepositoryException;
 use Alma\Gateway\Infrastructure\Helper\AssetsHelper;
@@ -46,18 +47,22 @@ class WidgetBlock implements IntegrationInterface {
 	/** @var ExcludedProductsHelper */
 	private ExcludedProductsHelper $excluded_products_helper;
 
+	private WidgetDisplaySettingsService $widget_display_settings_service;
+
 	public function __construct(
 		ConfigService $config_service,
 		FeePlanRepository $fee_plan_repository,
 		GatewayRepository $gateway_repository,
 		ContextHelper $context_helper,
-		ExcludedProductsHelper $excluded_products_helper
+		ExcludedProductsHelper $excluded_products_helper,
+		WidgetDisplaySettingsService $widget_display_settings_service
 	) {
-		$this->config_service           = $config_service;
-		$this->fee_plan_repository      = $fee_plan_repository;
-		$this->gateway_repository       = $gateway_repository;
-		$this->context_helper           = $context_helper;
-		$this->excluded_products_helper = $excluded_products_helper;
+		$this->config_service                  = $config_service;
+		$this->fee_plan_repository             = $fee_plan_repository;
+		$this->gateway_repository              = $gateway_repository;
+		$this->context_helper                  = $context_helper;
+		$this->excluded_products_helper        = $excluded_products_helper;
+		$this->widget_display_settings_service = $widget_display_settings_service;
 	}
 
 	public function get_name(): string {
@@ -110,6 +115,7 @@ class WidgetBlock implements IntegrationInterface {
 			'is_excluded_categories'      => ! $canDisplayWidgetOnCart,
 			'excluded_categories_message' => $this->config_service->getExcludedCategoriesMessage(),
 			'url_alma_logo'               => esc_url( AssetsHelper::getImage( 'images/alma_logo.svg' ) ),
+			'display_settings'            => $this->widget_display_settings_service->cartSettings()->toWidgetOptions(),
 		);
 	}
 }

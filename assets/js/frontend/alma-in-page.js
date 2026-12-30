@@ -95,8 +95,16 @@
                     selector: planSelector,
                     environment: environment,
                     locale: alma_in_page_settings.language,
+                    ...billingCountryOption(),
                 });
             }
+        }
+
+        // In-Page shows the plans of the billing country, as the checkout eligibility does.
+        // Without one, it falls back to the merchant's default country.
+        function billingCountryOption() {
+            const billingCountry = $('#billing_country').val();
+            return billingCountry ? {billingCountry: billingCountry} : {};
         }
 
         // Unmount the Alma In-Page iframe

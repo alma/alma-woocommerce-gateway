@@ -19,8 +19,15 @@ export const DisplayAlmaInPageBlock = (props) => {
     const onCheckoutSuccess = eventRegistration.onCheckoutSuccess || eventRegistration.onCheckoutAfterProcessingWithSuccess;
     const onCheckoutFail = eventRegistration.onCheckoutFail || eventRegistration.onCheckoutAfterProcessingWithError;
 
-    // Get the Checkout Store Key
-    const {CHECKOUT_STORE_KEY} = window.wc.wcBlocksData;
+    // Get the Checkout and Cart Store Keys
+    const {CART_STORE_KEY, CHECKOUT_STORE_KEY} = window.wc.wcBlocksData;
+
+    // In-Page shows the plans of the billing country, as the checkout eligibility does.
+    // Without one, it falls back to the merchant's default country.
+    const billingCountry = useSelect(
+        (select) => select(CART_STORE_KEY).getCustomerData()?.billingAddress?.country || '',
+        [CART_STORE_KEY]
+    );
 
     // Get Alma settings and gateway settings from the store
     const {almaSettings, gatewaySettings, isLoading} = useSelect(
@@ -125,6 +132,7 @@ export const DisplayAlmaInPageBlock = (props) => {
                 deferredMonths: plan.deferredMonths,
                 environment: almaSettings.environment,
                 locale: almaSettings.language,
+                ...(billingCountry ? {billingCountry} : {}),
             });
 
             // Store and share the instance in parent component state
@@ -134,7 +142,7 @@ export const DisplayAlmaInPageBlock = (props) => {
             console.error('Failed to initialize:', error);
             setIsInPageReady(false);
         }
-    }, [plan, almaSettings, setInPage, isProcessingPayment]);
+    }, [plan, almaSettings, billingCountry, setInPage, isProcessingPayment]);
 
     /**
      * Prepare payment data onPaymentSetup
@@ -291,21 +299,22 @@ export const DisplayAlmaInPageBlock = (props) => {
     }, [onCheckoutFail, resetCheckoutState]);
 
     /**
-     * Initialize or re-initialize In-Page when plan or cart total changes
+     * Initialize or re-initialize In-Page when plan, cart total or billing country changes
      */
-    const lastInitRef = useRef({planKey: null, cartTotal: null});
+    const lastInitRef = useRef({planKey: null, cartTotal: null, billingCountry: null});
 
     useEffect(() => {
-        // Initialize or re-initialize In-Page if plan or cart total changed
+        // Initialize or re-initialize In-Page if plan, cart total or billing country changed
         if (!isLoading && plan && cartTotal) {
             const planKey = plan.planKey;
+            const lastInit = lastInitRef.current;
 
-            if (lastInitRef.current.planKey !== planKey || lastInitRef.current.cartTotal !== cartTotal) {
-                lastInitRef.current = {planKey, cartTotal};
+            if (lastInit.planKey !== planKey || lastInit.cartTotal !== cartTotal || lastInit.billingCountry !== billingCountry) {
+                lastInitRef.current = {planKey, cartTotal, billingCountry};
                 initializeInPage(cartTotal);
             }
         }
-    }, [plan?.planKey, cartTotal, isLoading, initializeInPage]);
+    }, [plan?.planKey, cartTotal, billingCountry, isLoading, initializeInPage]);
 
     const displayInstallments = gatewaySettings.is_pay_now ? 'none' : 'block';
 
