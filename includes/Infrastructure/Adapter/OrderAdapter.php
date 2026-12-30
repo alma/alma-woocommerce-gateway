@@ -21,7 +21,10 @@ use WC_Order;
  *
  * @method addOrderNote( $note, $is_customer_note = 0, $added_by_user = false ) see WC_Order::add_order_note()
  * @method getItems() see WC_Order::get_items()
+ * @method getMeta( $key, $single = true, $context = 'view' ) see WC_Order::get_meta()
+ * @method getStatus() see WC_Order::get_status()
  * @method hasStatus( $status ) see WC_Order::has_status()
+ * @method isPaid() see WC_Order::is_paid()
  * @method updateStatus( $new_status, $note = '', $manual = false ) see WC_Order::update_status()
  */
 class OrderAdapter implements OrderAdapterInterface {

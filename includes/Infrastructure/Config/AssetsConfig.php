@@ -70,11 +70,8 @@ class AssetsConfig {
 				'php'     => array(
 					'src' => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block-view.asset.php' ),
 				),
+				// block.json loads alma-widget-block.css in the block editor only: its ids are also those of the v4 widget.
 				'styles'  => array(
-					'alma-widget-block'      => array(
-						'src'  => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block.css' ),
-						'deps' => array( 'alma-widget-cdn' ),
-					),
 					'alma-widget-block-view' => array(
 						'src'  => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block-view.css' ),
 						'deps' => array( 'alma-widget-cdn' ),
@@ -126,10 +123,6 @@ class AssetsConfig {
 					'src' => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block.asset.php' ),
 				),
 				'styles'  => array(
-					'alma-widget-block'      => array(
-						'src'  => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block.css' ),
-						'deps' => array( 'alma-widget-cdn' ),
-					),
 					'alma-widget-block-view' => array(
 						'src'  => AssetsHelper::getBuildUrl( 'alma-widget-block/alma-widget-block-view.css' ),
 						'deps' => array( 'alma-widget-cdn' ),
@@ -178,10 +171,7 @@ class AssetsConfig {
 								'merchant_id',
 								'price',
 								'fee_plan_list',
-								'hide_if_not_eligible',
-								'transition_delay',
-								'monochrome',
-								'hide_border',
+								'display_settings',
 								'language',
 							),
 						),
@@ -278,6 +268,10 @@ class AssetsConfig {
 				'scripts' => array(
 					'alma-admin' => array(
 						'src' => AssetsHelper::getAssetUrl( 'js/backend/alma-admin.js' ),
+					),
+					'alma-widget-preview' => array(
+						'src'  => AssetsHelper::getAssetUrl( 'js/backend/alma-widget-preview.js' ),
+						'deps' => array( 'alma-widget-cdn' ),
 					),
 				),
 			)

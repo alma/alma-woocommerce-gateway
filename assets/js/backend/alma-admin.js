@@ -70,12 +70,19 @@ jQuery(document).ready(function ($) {
         // Insert toggle before label text
         $label.prepend($toggle);
 
-        // Handle click on toggle
+        // The checkbox can also change from its label or from another script.
+        $checkbox.on('change', function () {
+            const checked = $checkbox.is(':checked');
+            $toggle
+                .toggleClass('woocommerce-input-toggle--enabled', checked)
+                .toggleClass('woocommerce-input-toggle--disabled', !checked);
+        });
+
         $toggle.on('click', function (e) {
             e.preventDefault();
-            const currentState = $checkbox.is(':checked');
-            $checkbox.prop('checked', !currentState).trigger('change');
-            $toggle.toggleClass('woocommerce-input-toggle--enabled woocommerce-input-toggle--disabled');
+            $checkbox.prop('checked', !$checkbox.is(':checked'));
+            // A native event, so that listeners added outside jQuery hear it too.
+            $checkbox[0].dispatchEvent(new Event('change', { bubbles: true }));
         });
     });
 });
@@ -98,3 +105,50 @@ function toggle_pwd_field(field) {
         x.type = "password";
     }
 }
+
+jQuery(function ($) {
+    const fieldPrefix = '#woocommerce_alma_config_gateway_';
+    const $sameAsProduct = $(fieldPrefix + 'widget_cart_same_as_product');
+
+    $('input[type="range"].alma-widget-product-display-setting, input[type="range"].alma-widget-cart-display-setting').each(function () {
+        const $range = $(this);
+        const $value = $('<output class="alma-widget-range-value"></output>').text($range.val());
+        $range.after($value);
+        $range.on('input change', function () {
+            $value.text($range.val());
+        });
+    });
+
+    function copyProductSettingsToCart() {
+        $('.alma-widget-product-display-setting').each(function () {
+            const $product = $(this);
+            const $cart = $('#' + this.id.replace('widget_product_', 'widget_cart_'));
+            if ($product.is(':checkbox')) {
+                $cart.prop('checked', $product.is(':checked'));
+                $cart[0].dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+                $cart.val($product.val()).trigger('change');
+            }
+        });
+    }
+
+    function toggleRows() {
+        const cartApart = $sameAsProduct.length > 0 && !$sameAsProduct.is(':checked');
+        $('.alma-widget-cart-display-setting').closest('tr').toggle(cartApart);
+        ['product', 'cart'].forEach(function (widget) {
+            const $animation = $(fieldPrefix + 'widget_' + widget + '_animation');
+            const shown = $animation.is(':checked') && (widget === 'product' || cartApart);
+            $(fieldPrefix + 'widget_' + widget + '_transition_delay').closest('tr').toggle(shown);
+        });
+    }
+
+    $sameAsProduct.on('change', function () {
+        if (!$sameAsProduct.is(':checked')) {
+            copyProductSettingsToCart();
+        }
+        toggleRows();
+    });
+    $(fieldPrefix + 'widget_product_animation, ' + fieldPrefix + 'widget_cart_animation').on('change', toggleRows);
+
+    toggleRows();
+});

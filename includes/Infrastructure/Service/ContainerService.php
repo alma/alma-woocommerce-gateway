@@ -22,6 +22,7 @@ use Alma\Gateway\Application\Helper\IpnHelper;
 use Alma\Gateway\Application\Helper\L10nHelper;
 use Alma\Gateway\Application\Helper\RequirementsHelper;
 use Alma\Gateway\Application\Helper\TemplateHelper;
+use Alma\Gateway\Application\Port\WidgetDisplaySettingsRepositoryInterface;
 use Alma\Gateway\Application\Provider\EligibilityProvider;
 use Alma\Gateway\Application\Provider\FeePlanProvider;
 use Alma\Gateway\Application\Provider\PaymentProvider;
@@ -30,6 +31,7 @@ use Alma\Gateway\Application\Service\CollectCmsDataService;
 use Alma\Gateway\Application\Service\ConfigService;
 use Alma\Gateway\Application\Service\IpnService;
 use Alma\Gateway\Application\Service\OrderStatusService;
+use Alma\Gateway\Application\Service\WidgetDisplaySettingsService;
 use Alma\Gateway\Infrastructure\Adapter\CartAdapter;
 use Alma\Gateway\Infrastructure\Adapter\OrderAdapter;
 use Alma\Gateway\Infrastructure\Adapter\ProductAdapter;
@@ -55,6 +57,7 @@ use Alma\Gateway\Infrastructure\Repository\OrderRepository;
 use Alma\Gateway\Infrastructure\Repository\ProductCategoryRepository;
 use Alma\Gateway\Infrastructure\Repository\ProductRepository;
 use Alma\Gateway\Infrastructure\Repository\UserRepository;
+use Alma\Gateway\Infrastructure\Repository\WidgetDisplaySettingsRepository;
 use Alma\Gateway\Plugin;
 use Alma\Plugin\Application\Helper\ExcludedProductsHelperInterface;
 use Alma\Plugin\Infrastructure\Adapter\CartAdapterInterface;
@@ -200,6 +203,7 @@ class ContainerService {
 					OrderRepositoryInterface::class           => OrderRepository::class,
 					ProductRepositoryInterface::class         => ProductRepository::class,
 					ProductCategoryRepositoryInterface::class => ProductCategoryRepository::class,
+					WidgetDisplaySettingsRepositoryInterface::class => WidgetDisplaySettingsRepository::class,
 				),
 			),
 		);
@@ -220,6 +224,7 @@ class ContainerService {
 				LoggerService::class         => array( 'shared' => true ),
 				IpnService::class            => array( 'shared' => true ),
 				OrderStatusService::class    => array( 'shared' => true ),
+				WidgetDisplaySettingsService::class => array( 'shared' => true ),
 			)
 		);
 

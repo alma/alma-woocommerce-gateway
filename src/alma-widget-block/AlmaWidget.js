@@ -49,7 +49,7 @@ const AlmaWidget = () => {
                 container: '.' + almaWidgetDivId,
                 purchaseAmount: total,
                 locale: almaSettings.locale,
-                hideIfNotEligible: false,
+                ...almaSettings.display_settings,
                 plans: almaSettings.plans.map(plan => ({
                     installmentsCount: plan.installmentsCount,
                     minAmount: plan.minAmount,

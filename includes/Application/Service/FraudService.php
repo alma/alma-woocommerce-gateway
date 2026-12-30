@@ -28,32 +28,43 @@ class FraudService {
 	 * @throws FraudServiceException
 	 */
 	public function manageMismatch( OrderAdapterInterface $order, Payment $payment ): void {
-		$order_total = $order->getTotal();
-		if ( $order_total !== $payment->getPurchaseAmount() ) {
-			try {
-				$this->getPaymentProvider()->flagAsFraud( $payment->getId(), Payment::FRAUD_AMOUNT_MISMATCH );
-			} catch ( PaymentProviderException $e ) {
-				throw new FraudServiceException( 'Can not flag the payment as potential fraud', 0, $e );
-			}
-			$order->updateStatus( 'failed', Payment::FRAUD_AMOUNT_MISMATCH );
+		if ( ! $this->doesAmountMatch( $order, $payment ) ) {
+			$this->rejectAsFraud( $order, $payment, Payment::FRAUD_AMOUNT_MISMATCH );
 			throw new FraudServiceException( 'Potential fraud detected: order total does not match payment amount.' );
 		}
 	}
 
 	/**
-	 * Check if the payment state is valid (in progress or paid). If not, flag as fraud and update order status.
 	 * @throws FraudServiceException
 	 */
 	public function managePotentialFraud( OrderAdapterInterface $order, Payment $payment ): void {
-		if ( ! in_array( $payment->getState(), array( Payment::STATE_IN_PROGRESS, Payment::STATE_PAID ), true ) ) {
-			try {
-				$this->getPaymentProvider()->flagAsFraud( $payment->getId(), Payment::FRAUD_STATE_ERROR );
-			} catch ( PaymentProviderException $e ) {
-				throw new FraudServiceException( 'Can not flag the payment as potential fraud', 0, $e );
-			}
-			$order->updateStatus( 'failed', Payment::FRAUD_STATE_ERROR );
-
-			throw new FraudServiceException( 'Potential fraud detected: payment state is not in progress or paid.' );
+		if ( ! $this->isPaymentStateValid( $payment ) ) {
+			$this->rejectAsFraud( $order, $payment, Payment::FRAUD_STATE_ERROR );
+			throw new FraudServiceException( 'Potential fraud detected: payment processing status is not authorized or captured.' );
 		}
+	}
+
+	public function isPaymentStateValid( Payment $payment ): bool {
+		return in_array(
+			$payment->getProcessingStatus(),
+			array( Payment::PROCESSING_STATUS_AUTHORIZED, Payment::PROCESSING_STATUS_CAPTURED ),
+			true
+		);
+	}
+
+	public function doesAmountMatch( OrderAdapterInterface $order, Payment $payment ): bool {
+		return $order->getTotal() === $payment->getPurchaseAmount();
+	}
+
+	/**
+	 * @throws FraudServiceException
+	 */
+	private function rejectAsFraud( OrderAdapterInterface $order, Payment $payment, string $reason ): void {
+		try {
+			$this->getPaymentProvider()->flagAsFraud( $payment->getId(), $reason );
+		} catch ( PaymentProviderException $e ) {
+			throw new FraudServiceException( 'Can not flag the payment as potential fraud', 0, $e );
+		}
+		$order->updateStatus( 'failed', $reason );
 	}
 }

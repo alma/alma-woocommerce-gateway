@@ -39,12 +39,11 @@ class UserAdapter implements UserAdapterInterface {
 
 	/**
 	 * Get the user ID.
-	 * Force the mapping of getId to get_ID() from WP_User
 	 *
 	 * @return int
 	 */
 	public function getId(): int {
-		return $this->wpUser->get_ID();
+		return (int) $this->wpUser->ID;
 	}
 
 	/**
@@ -57,6 +56,6 @@ class UserAdapter implements UserAdapterInterface {
 	}
 
 	public function getDisplayName(): string {
-		return $this->wpUser->get_display_name();
+		return (string) $this->wpUser->display_name;
 	}
 }

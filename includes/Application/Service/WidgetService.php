@@ -40,6 +40,7 @@ class WidgetService {
 	/** @var ProductRepository Product Repository */
 	private ProductRepository $productRepository;
 	private AssetsService $assetsService;
+	private WidgetDisplaySettingsService $widgetDisplaySettingsService;
 
 	public function __construct(
 		ConfigService $configService,
@@ -47,7 +48,8 @@ class WidgetService {
 		ProductRepository $productRepository,
 		GatewayRepository $gatewayRepository,
 		ExcludedProductsHelper $excludedProductsHelper,
-		AssetsService $assetsService
+		AssetsService $assetsService,
+		WidgetDisplaySettingsService $widgetDisplaySettingsService
 	) {
 		$this->configService          = $configService;
 		$this->feePlanRepository      = $feePlanRepository;
@@ -55,6 +57,7 @@ class WidgetService {
 		$this->gatewayRepository      = $gatewayRepository;
 		$this->excludedProductsHelper = $excludedProductsHelper;
 		$this->assetsService          = $assetsService;
+		$this->widgetDisplaySettingsService = $widgetDisplaySettingsService;
 	}
 
 	/**
@@ -117,6 +120,7 @@ class WidgetService {
 		// Configure the widget
 		/** @var CartWidget $widget */
 		$widget = ( Plugin::get_container()->get( CartWidget::class ) )
+			->withDisplaySettings( $this->widgetDisplaySettingsService->cartSettings() )
 			->configure(
 				$feePlanListAdapter,
 				$environment,
@@ -165,6 +169,7 @@ class WidgetService {
 		// Configure the widget
 		/** @var ProductWidget $widget */
 		$widget = ( Plugin::get_container()->get( ProductWidget::class ) )
+			->withDisplaySettings( $this->widgetDisplaySettingsService->productSettings() )
 			->configure(
 				$feePlanListAdapter,
 				$environment,

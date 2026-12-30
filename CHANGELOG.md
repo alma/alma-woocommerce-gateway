@@ -1,5 +1,19 @@
 # Changelog
 
+## v6.11.0 - 2026-12-30
+
+### Changes
+
+### 🚀 New Features
+
+- feat(payment): improve payment validation (#80)
+- feat(in-page): send the billing country to In-Page (#75)
+- feat(widget): let the merchant set the widget display settings (#72)
+
+### 🐛 Bug Fixes
+
+- fix: report a refused refund as failed, and stop a fatal error on the customer's return (#58)
+
 ## v6.10.1 - 2026-12-10
 
 ### Changes
